@@ -126,8 +126,8 @@ def IsPrimitiveCycleBasis {N : ℕ} (hN : 0 < N) (a : Fin N → ℕ) : Prop :=
     ∃ s : ℕ, 0 < s ∧ ∀ i, advance (s * a i) (s * a (next hN i)) = s * a (next hN (next hN i))
 
 /-- There are infinitely many different primitive cycle bases of every length `N ≥ 3`. -/
-theorem infinitely_many_primitive_bases (N : ℕ) (hN : 3 ≤ N) :
-    ∃ family : ℕ → Fin N → ℕ, Function.Injective family ∧
+theorem separated_bases (N : ℕ) (hN : 3 ≤ N) :
+    ∃ family : ℕ → Fin N → ℕ, (∀ t u, t < u → ∃ i, ∀ j, family t i < family u j) ∧
       ∀ t, IsPrimitiveCycleBasis (by omega) (family t) := by
   let M := 2 * (4 * N).factorial
   have hM : 0 < M := Nat.mul_pos (by decide) (Nat.factorial_pos _)
@@ -137,12 +137,14 @@ theorem infinitely_many_primitive_bases (N : ℕ) (hN : 3 ≤ N) :
   let i0 : Fin N := ⟨0, by omega⟩
   let i1 : Fin N := ⟨1, by omega⟩
   refine ⟨family, ?_, ?_⟩
-  · intro t u h
-    have h0 := congrFun h i0
-    dsimp only [family] at h0
-    have h1 := Nat.eq_of_mul_eq_mul_left (Nat.mul_pos (by decide : 0 < 2) hM)
-      (Nat.add_right_cancel h0)
-    omega
+  · intro t u hu
+    refine ⟨i0, fun j => ?_⟩
+    have z : offset i0 = 0 := by
+      simp [offset, i0, show 1 ≠ N by omega]
+    dsimp only [family]
+    rw [z]
+    exact Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left (by omega)
+      (Nat.mul_pos (by decide : 0 < 2) hM)) 1
   · intro t
     let T := t + (2 * N + 1)
     let a := family t
@@ -233,6 +235,30 @@ theorem infinitely_many_primitive_bases (N : ℕ) (hN : 3 ≤ N) :
       change (s * a i * (s * a (e i))) % (s * a i + s * a (e i)) = s * a (e (e i))
       rw [← Nat.mul_add, show s * a i * (s * a (e i)) = s * (s * (a i * a (e i))) by ac_rfl,
         Nat.mul_mod_mul_left, hmod]
+
+/-- The bases are inequivalent even under arbitrary permutations of positions. -/
+theorem distinct_up_to_permutation (N : ℕ) (hN : 3 ≤ N) :
+    ∃ family : ℕ → Fin N → ℕ,
+      (∀ t, IsPrimitiveCycleBasis (by omega) (family t)) ∧
+      ∀ t u, ∀ σ : Equiv.Perm (Fin N), (∀ i, family t i = family u (σ i)) → t = u := by
+  obtain ⟨family, h, g⟩ := separated_bases N hN
+  refine ⟨family, g, ?_⟩
+  intro t u σ e
+  rcases lt_trichotomy t u with l|l|l
+  · obtain ⟨i, a⟩ := h t u l
+    exact ((a (σ i)).ne (e i)).elim
+  · exact l
+  · obtain ⟨j, a⟩ := h u t l
+    obtain ⟨i, rfl⟩ := σ.surjective j
+    exact ((a i).ne (e i).symm).elim
+
+theorem infinitely_many_primitive_bases (N : ℕ) (hN : 3 ≤ N) :
+    ∃ family : ℕ → Fin N → ℕ, Function.Injective family ∧
+      ∀ t, IsPrimitiveCycleBasis (by omega) (family t) := by
+  obtain ⟨family, hf, g⟩ := distinct_up_to_permutation N hN
+  exact ⟨family, fun {t u} e => g t u (Equiv.refl _) (congrFun e), hf⟩
+
+#print axioms MO513069.distinct_up_to_permutation
 
 /-- The resulting orbit has least positive period `N`. -/
 theorem IsPrimitiveCycleBasis.exists_exact_period {N : ℕ} (hN : 0 < N)
