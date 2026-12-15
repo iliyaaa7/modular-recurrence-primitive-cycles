@@ -6,7 +6,7 @@ Author: **Iliya Ravesh**.
 
 We study the recurrence `u(n+2) = (u(n) · u(n+1)) mod (u(n) + u(n+1))`, with `0 mod 0 = 0`. For every `N ≥ 3`, we construct infinitely many primitive bases of positive cycles with least period `N`, even up to cyclic rotation. The only positive primitive basis at period one is `(1)`, and no cycle has least period two.
 
-This resolves the first conjecture in [MathOverflow question 513069](https://mathoverflow.net/questions/513069). The construction uses the Chinese remainder theorem. The separate question of eventual periodicity for arbitrary initial values remains open. [Left to Solve entry](https://lefttosolve.com/p/mo-513069)
+The literal first conjecture in [MathOverflow question 513069](https://mathoverflow.net/questions/513069) fails at period one. [Classification.lean](Classification.lean) proves the exact range of periods with infinitely many primitive bases and refutes the literal statement. [Read the scope comparison and build instructions](Review513069.md). The construction uses the Chinese remainder theorem. The separate question of eventual periodicity for arbitrary initial values remains open. [Left to Solve entry](https://lefttosolve.com/p/mo-513069)
 
 - [Manuscript (PDF)](paper/MO513069.pdf) and [LaTeX source](Manuscript.tex)
 - [Lean proof](MO513069.lean#L129), with main theorem `MO513069.infinitely_many_primitive_bases`
