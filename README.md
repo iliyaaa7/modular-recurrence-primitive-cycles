@@ -1,5 +1,7 @@
 # Primitive Cycles of Prescribed Length for a Modular Recurrence
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25652140.svg)](https://doi.org/10.5281/zenodo.25652140)
+
 Author: **Iliya Ravesh**.
 
 [Request for independent review](https://github.com/lefttosolve2/open-math-agents/issues/240710) · [Updated Lean proof](MO513069.lean#L240) · [Local axiom report](lean-build.log)
